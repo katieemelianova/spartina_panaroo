@@ -23,26 +23,20 @@ ficus_genomes <- c("PIE_T1P1_root_Marsh_MG__3300081559_11",
 panaroo <- read_csv("/Users/katieemelianova/Desktop/Spartina/spartina_panaroo/gene_presence_absence.csv")
 colnames(panaroo) <- ifelse(startsWith(colnames(panaroo), "GCA"), paste0("GCA_", str_split_i(colnames(panaroo), "_", 2)), colnames(panaroo))
 
-# separate out plant and clam genomes
-plant_panaroo <- panaroo %>% dplyr::select(any_of(c("Gene", "Non-unique Gene name", "Annotation", huang_genomes, rolando_genomes, ficus_genomes)))
-clam_panaroo <- panaroo %>% dplyr::select(any_of(c("Gene", "Non-unique Gene name", "Annotation", osvatic_genomes, giani_genomes, morel_genomes, petersen_clam)))
+
+plant_genomes <- c(rolando_genomes, huang_genomes, ficus_genomes)[c(rolando_genomes, huang_genomes, ficus_genomes) %in% colnames(panaroo)]
+clam_genomes <- c(osvatic_genomes, giani_genomes, morel_genomes, petersen_clam)[c(osvatic_genomes, giani_genomes, morel_genomes, petersen_clam) %in% colnames(panaroo)]
 
 
 
-# get number of each genome to calcuate percent in next step
-number_of_plant_genomes <- plant_panaroo %>% 
-  dplyr::select(-c("Gene", "Non-unique Gene name", "Annotation")) %>%
-  ncol()
+clam_morethan_plant <- panaroo %>% filter(rowMeans(!is.na(across(all_of(clam_genomes)))) >= 0.95 &
+                                     rowMeans(is.na(across(all_of(plant_genomes)))) >= 0.95)
 
-number_of_clam_genomes <- clam_panaroo %>% 
-  dplyr::select(-c("Gene", "Non-unique Gene name", "Annotation")) %>%
-  ncol()
+plant_morethan_clam <- panaroo %>% filter(rowMeans(!is.na(across(all_of(plant_genomes)))) >= 0.95 &
+                                            rowMeans(is.na(across(all_of(clam_genomes)))) >= 0.95)
 
 
-plant_panaroo %>% 
-  filter(rowSums(is.na(.)) <= (0.2 * number_of_plant_genomes))
 
-clam_panaroo %>% 
-  filter(rowSums(is.na(.)) <= (0.2 * number_of_clam_genomes))
+clam_morethan_plant$Annotation
 
 
